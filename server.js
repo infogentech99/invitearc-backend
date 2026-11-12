@@ -39,7 +39,7 @@ const seedTemplates = async () => {
       {
         title: "Hitched",
         slug: "hitched",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 50,
         category: "Hindu Weddings",
         previewImage: "/assets/preview-images/hitched.webp",
@@ -49,7 +49,7 @@ const seedTemplates = async () => {
       {
         title: "Saanjh",
         slug: "saanjh",
-        indprice: 1640,
+        indprice: 2499,
         usaprice: 50,
         category: "Hindu Weddings",
         previewImage: "/assets/preview-images/saanjh.webp",
@@ -60,7 +60,7 @@ const seedTemplates = async () => {
       {
         title: "Milan",
         slug: "milan",
-        indprice: 1640,
+        indprice: 2499,
         usaprice: 50,
         category: "Hindu Weddings",
         previewImage: "/assets/preview-images/milan.webp",
@@ -71,7 +71,7 @@ const seedTemplates = async () => {
       {
         title: "Biye",
         slug: "biye",
-        indprice: 1640,
+        indprice: 2499,
         usaprice: 50,
         category: "Hindu Weddings",
         previewImage: "/assets/preview-images/biye.webp",
@@ -81,7 +81,7 @@ const seedTemplates = async () => {
       {
         title: "Aura",
         slug: "aura",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 50,
         category: "Hindu Weddings",
         previewImage: "/assets/preview-images/aura.webp",
@@ -91,7 +91,7 @@ const seedTemplates = async () => {
       {
         title: "Sohala",
         slug: "sohala",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 50,
         category: "Hindu Weddings",
         previewImage: "/assets/preview-images/sohala.webp",
@@ -101,7 +101,7 @@ const seedTemplates = async () => {
       {
         title: "Jodi",
         slug: "jodi",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 50,
         category: "Sikh Weddings",
         previewImage: "/assets/preview-images/laavan.webp",
@@ -111,7 +111,7 @@ const seedTemplates = async () => {
       {
         title: "Starlight",
         slug: "starlight",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 50,
         category: "Sikh Weddings",
         previewImage: "/assets/preview-images/starlight.webp",
@@ -121,7 +121,7 @@ const seedTemplates = async () => {
       {
         title: "Mayra",
         slug: "mayra",
-        indprice: 1640,
+        indprice: 2499,
         usaprice: 50,
         category: "Hindu Weddings",
         previewImage: "/assets/preview-images/mayra.webp",
@@ -131,7 +131,7 @@ const seedTemplates = async () => {
       {
         title: "Kalyanam",
         slug: "kalyanam",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 50,
         category: "South-Indian Weddings",
         previewImage: "/assets/preview-images/kalyanam.webp",
@@ -141,7 +141,7 @@ const seedTemplates = async () => {
       {
         title: "Niqah",
         slug: "niqah",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 50,
         category: "Muslim Weddings",
         previewImage: "/assets/preview-images/niqah.webp",
@@ -151,7 +151,7 @@ const seedTemplates = async () => {
       {
         title: "Vows",
         slug: "vows",
-        indprice: 1640,
+        indprice: 2499,
         usaprice: 50,
         category: "Christian Weddings",
         previewImage: "/assets/preview-images/vows.webp",
@@ -161,7 +161,7 @@ const seedTemplates = async () => {
       {
         title: "Bliss",
         slug: "bliss",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 50,
         category: "Christian Weddings",
         previewImage: "/assets/preview-images/bliss.webp",
@@ -172,7 +172,7 @@ const seedTemplates = async () => {
       {
         title: "Ivory",
         slug: "ivory",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 50,
         category: "Christian Weddings",
         previewImage: "/assets/preview-images/ivory.webp",
@@ -183,7 +183,7 @@ const seedTemplates = async () => {
       {
         title: "Faith",
         slug: "faith",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 51.99,
         category: "Christian Weddings",
         previewImage: "/assets/preview-images/faith.webp",
@@ -193,7 +193,7 @@ const seedTemplates = async () => {
       {
         title: "Celeste",
         slug: "celeste",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 51.99,
         category: "Christian Weddings",
         previewImage: "/assets/preview-images/celeste.webp",
@@ -203,7 +203,7 @@ const seedTemplates = async () => {
        {
         title: "Lovelle",
         slug: "lovelle",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 51.99,
         category: "Christian Weddings",
         previewImage: "/assets/preview-images/lovelle.webp",
@@ -213,7 +213,7 @@ const seedTemplates = async () => {
        {
         title: "Agape",
         slug: "agape",
-        indprice: 2459,
+        indprice: 3399,
         usaprice: 51.99,
         category: "Christian Weddings",
         previewImage: "/assets/preview-images/agape.webp",

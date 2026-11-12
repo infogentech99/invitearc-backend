@@ -112,7 +112,8 @@ let subtotal;
         Number(template.indprice) + (serviceType === "team-edit" ? 1000 : 0);
       const subtotalPaise = Math.round(subtotal * 100);
       gstAmount = Math.round(subtotalPaise * INDIA_GST_RATE);
-      amount = subtotalPaise + gstAmount;
+      // amount = subtotalPaise + gstAmount;
+      amount = Math.round((subtotalPaise + gstAmount) / 100) * 100;
       currency = "INR";
     } else {
       amount = Math.round(
