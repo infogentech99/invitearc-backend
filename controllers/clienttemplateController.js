@@ -578,8 +578,9 @@ export const updateShareSlug = async (req, res) => {
     clientTemplate.shareSlug = newSlug;
     await clientTemplate.save();
 
-    const shareUrl = `https://invitearc.com/share/${newSlug}`;
+    const shareUrl = `${process.env.FRONTEND_URL}/share/${newSlug}`;
 
+    
     res.json({
       success: true,
       message: "Share link updated successfully",
