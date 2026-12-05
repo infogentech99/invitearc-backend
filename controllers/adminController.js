@@ -4,7 +4,9 @@ import Admin from "../models/Admin.js";
 import User from "../models/User.js";
 import Template from "../models/Template.js";
 import ClientTemplate from "../models/ClientTemplate.js";
+import Order from "../models/Order.js";
 import config from "../config/config.js";
+import mongoose from "mongoose";
 
 const toCurrency = (value) => {
   return new Intl.NumberFormat("en-IN", {
@@ -32,6 +34,94 @@ export const getAdminDashboardStats = async (req, res) => {
       .populate({ path: "templateId", select: "title indprice usaprice previewImage" })
       .sort({ createdAt: -1 })
       .lean();
+
+    const templateOrders = await Order.find({
+      userId: { $ne: null },
+      templateId: { $ne: null },
+    })
+      .populate({ path: "userId", select: "name email mobileNumber" })
+      .populate({ path: "templateId", select: "title indprice usaprice" })
+      .populate({ path: "clientTemplateId", select: "_id" })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const legacyUserIds = templateOrders
+      .filter((order) => !order.clientTemplateId && order.userId?._id)
+      .map((order) => order.userId._id);
+    const legacyTemplateIds = templateOrders
+      .filter((order) => !order.clientTemplateId && order.templateId?._id)
+      .map((order) => order.templateId._id);
+    const legacyClientTemplates =
+      legacyUserIds.length && legacyTemplateIds.length
+        ? await ClientTemplate.find({
+            userId: { $in: legacyUserIds },
+            templateId: { $in: legacyTemplateIds },
+          })
+            .select("_id userId templateId createdAt")
+            .sort({ createdAt: -1 })
+            .lean()
+        : [];
+    const legacyClientTemplateMap = new Map();
+    legacyClientTemplates.forEach((clientTemplate) => {
+      const key = `${clientTemplate.userId}:${clientTemplate.templateId}`;
+      const candidates = legacyClientTemplateMap.get(key) || [];
+      candidates.push(clientTemplate);
+      legacyClientTemplateMap.set(key, candidates);
+    });
+
+    const templateOrderRecords = templateOrders.map((order) => {
+      const legacyMatches = legacyClientTemplateMap.get(
+        `${order.userId?._id}:${order.templateId?._id}`,
+      ) || [];
+      const nearestLegacyClientTemplate = legacyMatches.reduce(
+        (closest, clientTemplate) =>
+          !closest ||
+          Math.abs(
+            new Date(clientTemplate.createdAt).getTime() -
+              new Date(order.createdAt).getTime(),
+          ) <
+            Math.abs(
+              new Date(closest.createdAt).getTime() -
+                new Date(order.createdAt).getTime(),
+            )
+            ? clientTemplate
+            : closest,
+        null,
+      );
+      const clientTemplateId =
+        order.clientTemplateId?._id ||
+        nearestLegacyClientTemplate?._id ||
+        null;
+
+      return {
+        id: order._id,
+        databaseOrderId: order._id,
+        razorpayOrderId: order.razorpayOrderId,
+        razorpayPaymentId: order.razorpayPaymentId,
+        user: order.userId
+          ? {
+              id: order.userId._id,
+              name: order.userId.name,
+              email: order.userId.email,
+              mobileNumber: order.userId.mobileNumber,
+            }
+          : null,
+        template: order.templateId
+          ? {
+              id: order.templateId._id,
+              title: order.templateId.title,
+              priceInr: order.templateId.indprice,
+              priceUsd: order.templateId.usaprice,
+            }
+          : null,
+        clientTemplateId,
+        amount: Number(order.amount || 0),
+        currency: order.currency,
+        serviceType: order.serviceType,
+        status: order.status,
+        createdAt: order.createdAt,
+      };
+    });
 
     const revenue = orders.reduce((sum, order) => {
       return sum + Number(order.templateId?.indprice || 0);
@@ -127,10 +217,70 @@ export const getAdminDashboardStats = async (req, res) => {
           createdAt: user.createdAt,
         })),
         payments: paymentRecords,
+        templateOrders: templateOrderRecords,
         recentOrders,
         popularTemplates,
         monthlySales: fullMonthSeries,
       },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+const issueUserSession = (user, res) => {
+  const accessToken = jwt.sign(
+    { id: user._id },
+    config.JWT_SECRET,
+    { expiresIn: "15m" },
+  );
+  const refreshToken = jwt.sign(
+    { id: user._id },
+    config.JWT_SECRET,
+    { expiresIn: "7d" },
+  );
+
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  return accessToken;
+};
+
+export const loginAsDashboardUser = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.userId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID",
+      });
+    }
+
+    const user = await User.findById(req.params.userId).select("name email");
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const accessToken = issueUserSession(user, res);
+
+    return res.status(200).json({
+      success: true,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
+      accessToken,
     });
   } catch (error) {
     return res.status(500).json({

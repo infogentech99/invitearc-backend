@@ -196,6 +196,7 @@ if (dbOrder.orderType === "custom-payment") {
       );
 
       // 10. Mark order as PAID
+      dbOrder.clientTemplateId = clientTemplate._id;
       dbOrder.razorpayPaymentId = payment.id;
       dbOrder.status = "PAID";
 

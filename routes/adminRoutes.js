@@ -5,6 +5,7 @@ import {
   getAdminMe,
   logoutAdmin,
   getAdminDashboardStats,
+  loginAsDashboardUser,
 } from "../controllers/adminController.js";
 import { protectAdmin } from "../middleware/adminAuthMiddleware.js";
 
@@ -14,5 +15,10 @@ router.post("/refresh-token", refreshAdminToken);
 router.post("/logout", logoutAdmin);
 router.get("/me", protectAdmin, getAdminMe);
 router.get("/dashboard/stats", protectAdmin, getAdminDashboardStats);
+router.post(
+  "/dashboard/users/:userId/login",
+  protectAdmin,
+  loginAsDashboardUser,
+);
 
 export default router;

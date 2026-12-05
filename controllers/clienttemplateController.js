@@ -324,16 +324,51 @@ export const verifyRazorpayPayment = async (req, res) => {
     }
 
     if (order.status === "PAID") {
-      const existingClientTemplate = await ClientTemplate.findOne({
-        userId: order.userId,
-        templateId: order.templateId,
-      }).populate("templateId");
+      let existingClientTemplate = order.clientTemplateId
+        ? await ClientTemplate.findOne({
+            _id: order.clientTemplateId,
+            userId: order.userId,
+            templateId: order.templateId,
+          }).populate("templateId")
+        : null;
+
+      if (!existingClientTemplate) {
+        const legacyMatches = await ClientTemplate.find({
+            userId: order.userId,
+            templateId: order.templateId,
+          })
+            .sort({ createdAt: -1 })
+            .populate("templateId");
+        existingClientTemplate = legacyMatches.reduce(
+          (closest, clientTemplate) =>
+            !closest ||
+            Math.abs(
+              new Date(clientTemplate.createdAt).getTime() -
+                new Date(order.createdAt).getTime(),
+            ) <
+              Math.abs(
+                new Date(closest.createdAt).getTime() -
+                  new Date(order.createdAt).getTime(),
+              )
+              ? clientTemplate
+              : closest,
+          null,
+        );
+      }
 
       if (!existingClientTemplate) {
         return res.status(404).json({
           success: false,
           message: "Purchased template not found",
         });
+      }
+
+      if (
+        String(order.clientTemplateId || "") !==
+        String(existingClientTemplate._id)
+      ) {
+        order.clientTemplateId = existingClientTemplate._id;
+        await order.save();
       }
 
       const existingUser = req.user;
@@ -369,6 +404,7 @@ export const verifyRazorpayPayment = async (req, res) => {
     const clientTemplate = await buildClientTemplate(order.userId, template);
 
     // 5. Save payment ID and mark the order complete
+    order.clientTemplateId = clientTemplate._id;
     order.razorpayPaymentId = razorpayPaymentId;
     order.status = "PAID";
 

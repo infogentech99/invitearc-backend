@@ -14,6 +14,12 @@ const orderSchema = new mongoose.Schema(
       required: false,
     },
 
+    clientTemplateId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "ClientTemplate",
+      default: null,
+    },
+
     razorpayOrderId: {
       type: String,
       required: true,
