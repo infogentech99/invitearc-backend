@@ -118,6 +118,7 @@ export const getAdminDashboardStats = async (req, res) => {
         amount: Number(order.amount || 0),
         currency: order.currency,
         serviceType: order.serviceType,
+        orderType: order.orderType,
         status: order.status,
         createdAt: order.createdAt,
       };
