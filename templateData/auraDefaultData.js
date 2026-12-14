@@ -36,7 +36,7 @@ const auraDefaultData = {
   marriageCountdownDate: "2026-12-21",
   marriageCountdownDescription:
     "Surrounded by family and friends, we can't wait to celebrate this beautiful moment with you.",
-  whatsappNumber: "+919876543210",
+  whatsappNumber: "+919910130963",
   events: [
     {
       title_ceremony: "Mehendi",

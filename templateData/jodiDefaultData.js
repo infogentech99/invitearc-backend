@@ -75,7 +75,7 @@ const jodiDefaultData = {
   ],
 
 
-  whatsappNumber: "+919876543210",
+  whatsappNumber: "+919910130963",
 
 
   coupleMessageImages: {

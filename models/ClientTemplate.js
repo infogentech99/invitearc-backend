@@ -20,6 +20,10 @@ const clientTemplateSchema = mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    teamEditPurchased: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );

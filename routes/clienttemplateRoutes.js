@@ -4,6 +4,7 @@ import { protect } from "../middleware/authMiddleware.js";
 import {
   buyTemplate,
   createRazorpayOrder,
+  createTeamEditUpgradeOrder,
   createCustomPaymentOrder,
   verifyCustomPayment,
   verifyRazorpayPayment,
@@ -23,6 +24,7 @@ router.post("/buy-template", protect, buyTemplate);
 
 // ---- /api/client-templates/create-order ------
 router.post("/create-order", protect, createRazorpayOrder);
+router.post("/:id/team-edit/create-order", protect, createTeamEditUpgradeOrder);
 
 // Public booking payment checkout.
 router.post("/booking-payment/create-order", createCustomPaymentOrder);

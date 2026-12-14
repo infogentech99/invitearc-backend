@@ -175,7 +175,55 @@ if (dbOrder.orderType === "custom-payment") {
   });
 }
 
+if (dbOrder.orderType === "team-edit-upgrade") {
+  const clientTemplate = await ClientTemplate.findOne({
+    _id: dbOrder.clientTemplateId,
+    userId: dbOrder.userId,
+    templateId: dbOrder.templateId,
+  }).populate("templateId");
 
+  if (!clientTemplate) {
+    return res.status(404).json({
+      success: false,
+      message: "Purchased template not found",
+    });
+  }
+
+  clientTemplate.teamEditPurchased = true;
+  await clientTemplate.save();
+
+  dbOrder.razorpayPaymentId = payment.id;
+  dbOrder.status = "PAID";
+  await dbOrder.save();
+
+  const user = await User.findById(dbOrder.userId);
+  if (user) {
+    await sendPurchaseConfirmationEmails({
+      order: dbOrder,
+      template: clientTemplate.templateId,
+      user,
+      payment,
+    });
+
+    if (!dbOrder.metaPurchaseSent) {
+      const metaSent = await sendMetaPurchaseEvent({
+        user,
+        order: dbOrder,
+        payment,
+      });
+
+      if (metaSent) {
+        dbOrder.metaPurchaseSent = true;
+        await dbOrder.save();
+      }
+    }
+  }
+
+  return res.status(200).json({
+    success: true,
+    received: true,
+  });
+}
 
       // 8. Find purchased template
       const template = await Template.findById(
@@ -194,6 +242,10 @@ if (dbOrder.orderType === "custom-payment") {
         dbOrder.userId,
         template
       );
+      if (dbOrder.serviceType === "team-edit") {
+        clientTemplate.teamEditPurchased = true;
+        await clientTemplate.save();
+      }
 
       // 10. Mark order as PAID
       dbOrder.clientTemplateId = clientTemplate._id;

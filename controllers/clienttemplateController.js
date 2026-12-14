@@ -177,6 +177,73 @@ let subtotal;
   }
 };
 
+export const createTeamEditUpgradeOrder = async (req, res) => {
+  try {
+    const isIndia = req.body.country === "IN";
+    const clientTemplate = await ClientTemplate.findOne({
+      _id: req.params.id,
+      userId: req.user._id,
+    }).populate("templateId");
+
+    if (!clientTemplate) {
+      return res.status(404).json({
+        success: false,
+        message: "Purchased template not found",
+      });
+    }
+
+    const paidTeamEditOrder = await Order.exists({
+      clientTemplateId: clientTemplate._id,
+      serviceType: "team-edit",
+      status: "PAID",
+    });
+
+    if (clientTemplate.teamEditPurchased || paidTeamEditOrder) {
+      return res.status(409).json({
+        success: false,
+        message: "Team Edit has already been purchased for this template",
+      });
+    }
+
+    const amount = isIndia ? 99900 : 4500;
+    const currency = isIndia ? "INR" : "USD";
+    const razorpayOrder = await razorpay.orders.create({
+      amount,
+      currency,
+      receipt: `team_${Date.now()}`,
+      payment_capture: 1,
+    });
+
+    await Order.create({
+      userId: req.user._id,
+      templateId: clientTemplate.templateId._id,
+      clientTemplateId: clientTemplate._id,
+      razorpayOrderId: razorpayOrder.id,
+      amount: razorpayOrder.amount,
+      currency: razorpayOrder.currency,
+      serviceType: "team-edit",
+      orderType: "team-edit-upgrade",
+      status: "CREATED",
+    });
+
+    return res.json({
+      success: true,
+      data: {
+        orderId: razorpayOrder.id,
+        amount: razorpayOrder.amount,
+        currency: razorpayOrder.currency,
+        key: process.env.RAZORPAY_KEY_ID,
+      },
+    });
+  } catch (error) {
+    console.error("Team Edit upgrade order creation error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Unable to initiate Team Edit upgrade.",
+    });
+  }
+};
+
 export const createCustomPaymentOrder = async (req, res) => {
   try {
     const email = typeof req.body.email === "string" ? req.body.email.trim() : "";
@@ -371,6 +438,14 @@ export const verifyRazorpayPayment = async (req, res) => {
         await order.save();
       }
 
+      if (
+        order.serviceType === "team-edit" &&
+        !existingClientTemplate.teamEditPurchased
+      ) {
+        existingClientTemplate.teamEditPurchased = true;
+        await existingClientTemplate.save();
+      }
+
       const existingUser = req.user;
       await sendPurchaseConfirmationEmails({
         order,
@@ -390,6 +465,45 @@ export const verifyRazorpayPayment = async (req, res) => {
       });
     }
 
+    if (order.orderType === "team-edit-upgrade") {
+      const clientTemplate = await ClientTemplate.findOne({
+        _id: order.clientTemplateId,
+        userId: req.user._id,
+        templateId: order.templateId,
+      }).populate("templateId");
+
+      if (!clientTemplate) {
+        return res.status(404).json({
+          success: false,
+          message: "Purchased template not found",
+        });
+      }
+
+      clientTemplate.teamEditPurchased = true;
+      await clientTemplate.save();
+
+      order.razorpayPaymentId = razorpayPaymentId;
+      order.status = "PAID";
+      await order.save();
+
+      await sendPurchaseConfirmationEmails({
+        order,
+        template: clientTemplate.templateId,
+        user: req.user,
+        payment: {
+          id: razorpayPaymentId,
+          amount: order.amount,
+          currency: order.currency,
+        },
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: "Team Edit upgrade purchased successfully",
+        data: clientTemplate,
+      });
+    }
+
     // 4. Create the editable template immediately after payment verification.
     // The webhook can arrive later, so the paid order is used as the idempotency guard.
     const template = await Template.findById(order.templateId);
@@ -402,6 +516,10 @@ export const verifyRazorpayPayment = async (req, res) => {
     }
 
     const clientTemplate = await buildClientTemplate(order.userId, template);
+    if (order.serviceType === "team-edit") {
+      clientTemplate.teamEditPurchased = true;
+      await clientTemplate.save();
+    }
 
     // 5. Save payment ID and mark the order complete
     order.clientTemplateId = clientTemplate._id;
@@ -470,6 +588,19 @@ export const getClientTemplateById = async (req, res) => {
         success: false,
         message: "Client template not found",
       });
+    }
+
+    if (!clientTemplate.teamEditPurchased) {
+      const paidTeamEditOrder = await Order.exists({
+        clientTemplateId: clientTemplate._id,
+        serviceType: "team-edit",
+        status: "PAID",
+      });
+
+      if (paidTeamEditOrder) {
+        clientTemplate.teamEditPurchased = true;
+        await clientTemplate.save();
+      }
     }
 
     res.json({

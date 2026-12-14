@@ -56,7 +56,7 @@ const orderSchema = new mongoose.Schema(
 
     orderType: {
       type: String,
-      enum: ["template", "custom-payment"],
+      enum: ["template", "team-edit-upgrade", "custom-payment"],
       default: "template",
     },
 

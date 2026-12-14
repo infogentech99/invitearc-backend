@@ -13,6 +13,11 @@ const sendPurchaseConfirmationEmails = async ({
       : order.serviceType === "self-edit"
         ? "Self Edit"
         : order.serviceType || "Template";
+  const isTeamEditUpgrade = order.orderType === "team-edit-upgrade";
+  const purchaseMessage =
+    isTeamEditUpgrade
+      ? `Your <strong>${template.title}</strong> template has been upgraded to Team Edit. Our team will contact you within 24 hours to discuss your personalization. If you need support, email <a href="mailto:invitearc@gmail.com" style="color:#861E1D;">invitearc@gmail.com</a> or message us on <a href="https://wa.me/919910130963" style="color:#861E1D;">WhatsApp</a>.`
+      : "Thank you for your purchase! Your InviteArc template purchase was successful and your editable invitation is now available in your dashboard.";
 
   const details = `
     <div style="
@@ -127,7 +132,9 @@ const sendPurchaseConfirmationEmails = async ({
     emailJobs.push(
       sendEmail(
         user.email,
-        "Your InviteArc template purchase is confirmed",
+        isTeamEditUpgrade
+          ? `${template.title} is upgraded to Team Edit`
+          : "Your InviteArc template purchase is confirmed",
         `
           <div style="
             margin: 0;
@@ -199,7 +206,7 @@ const sendPurchaseConfirmationEmails = async ({
                   font-size: 22px;
                   font-weight: 700;
                 ">
-                  Purchase Confirmed!
+                  ${isTeamEditUpgrade ? "Team Edit Upgrade Confirmed!" : "Purchase Confirmed!"}
                 </h2>
 
                 <p style="
@@ -217,9 +224,7 @@ const sendPurchaseConfirmationEmails = async ({
                   line-height: 1.7;
                   margin: 0;
                 ">
-                  Thank you for your purchase! Your InviteArc template
-                  purchase was successful and your editable invitation
-                  is now available in your dashboard.
+                  ${purchaseMessage}
                 </p>
 
                 ${details}
@@ -255,8 +260,11 @@ const sendPurchaseConfirmationEmails = async ({
                   line-height: 1.6;
                   text-align: center;
                 ">
-                  You can now open your template, customize your invitation,
-                  and publish it from your dashboard.
+                  ${
+                    isTeamEditUpgrade
+                      ? "Our team will contact you within 24 hours. Please reply to this email or use the WhatsApp link above if you need support."
+                      : "You can now open your template, customize your invitation, and publish it from your dashboard."
+                  }
                 </p>
 
               </div>
